@@ -253,8 +253,39 @@ def format_comparison_table(results: list[dict]) -> str:
     Hint:
         Truncate long text to 40 characters for readability.
     """
-    # TODO: build and return a formatted table string
-    raise NotImplementedError("Implement format_comparison_table")
+    def truncate(text: str, length: int = 40) -> str:
+        if len(text) <= length:
+            return text
+        return text[: length - 3] + "..."
+
+    headers = [
+        "Prompt",
+        "GPT-4o Response",
+        "Mini Response",
+        "GPT-4o Latency",
+        "Mini Latency",
+    ]
+
+    rows = []
+    for result in results:
+        rows.append([
+            truncate(str(result.get("prompt", ""))),
+            truncate(str(result.get("gpt4o_response", ""))),
+            truncate(str(result.get("mini_response", ""))),
+            f"{result.get('gpt4o_latency', 0):.3f}",
+            f"{result.get('mini_latency', 0):.3f}",
+        ])
+
+    columns = list(zip(*([headers] + rows))) if rows else [[h] for h in headers]
+    widths = [max(len(value) for value in column) for column in columns]
+
+    def format_row(row: list[str]) -> str:
+        return " | ".join(value.ljust(widths[i]) for i, value in enumerate(row))
+
+    separator = "-+-".join("-" * width for width in widths)
+    table = [format_row(headers), separator]
+    table.extend(format_row(row) for row in rows)
+    return "\n".join(table)
 
 
 # ---------------------------------------------------------------------------
